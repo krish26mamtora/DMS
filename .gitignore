@@ -33,6 +33,7 @@ yarn-error.log*
 # =====================================
 .angular/cache/
 .sass-cache/
+frontend/.angular/
 
 # =====================================
 # IDEs and editors
@@ -77,3 +78,15 @@ Thumbs.db
 # =====================================
 *.swp
 *.swo
+
+
+# Dependencies
+node_modules/
+
+# Prisma generated client
+backend/generated/prisma/
+
+# Environment variables
+.env
+.env.*
+!.env.example

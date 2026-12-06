@@ -1,0 +1,95 @@
+<div class="home-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/home" aria-label="Document Manager home">
+      <span class="brand-mark" aria-hidden="true">D</span>
+      <span>Document Manager</span>
+    </a>
+
+    <div class="account">
+      @if (auth.currentUser(); as user) {
+        @if (isAdmin()) {
+          <span class="role-badge">Administrator</span>
+        }
+        <span class="user-email">{{ user.email }}</span>
+      }
+      <button type="button" class="sign-out" (click)="logout()">
+        Sign out
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="page-heading">
+      <div>
+        <span class="eyebrow">DOCUMENT WORKSPACE</span>
+        <h1>{{ isAdmin() ? "All documents" : "Your documents" }}</h1>
+        <p>Keep important files organized and easy to find.</p>
+      </div>
+      <button
+        class="primary-button upload-trigger"
+        type="button"
+        [disabled]="!uploadPolicy() || categories().length === 0"
+        (click)="openUpload()"
+      >
+        <span aria-hidden="true">＋</span>
+        Upload document
+      </button>
+    </section>
+
+    @if (uploadPolicy(); as policy) {
+      <div class="upload-guidance" aria-label="Upload file requirements">
+        <span>Supported files</span>
+        <div class="type-list">
+          @for (type of policy.allowedTypes; track type.extension) {
+            <span class="type-chip">{{ type.extension.slice(1).toUpperCase() }}</span>
+          }
+        </div>
+        <span class="size-note">Up to {{ policy.maxFileSizeLabel }} per file</span>
+      </div>
+    }
+
+    @if (actionMessage()) {
+      <p class="action-message" role="status">{{ actionMessage() }}</p>
+    }
+
+    @if (categories().length === 0 && !isLoading()) {
+      <p class="info-message">
+        No categories are available yet. Ask an administrator to create a category before uploading.
+      </p>
+    }
+
+    <app-document-browser
+      [isAdmin]="isAdmin()"
+      [scope]="scope()"
+      [documents]="documents()"
+      [categories]="categories()"
+      [pagination]="pagination()"
+      [isLoadingDocuments]="isLoadingDocuments()"
+      [loadError]="loadError()"
+      (scopeChange)="setScope($event)"
+      (filtersChange)="setFilters($event)"
+      (pageChange)="changePage($event)"
+      (retry)="loadDocuments()"
+      (share)="openShareInfo($event)"
+      (download)="downloadDocument($event)"
+      (delete)="deleteDocument($event)"
+    />
+  </main>
+
+  @if (isUploadOpen() && uploadPolicy(); as policy) {
+    <app-upload-dialog
+      [categories]="categories()"
+      [policy]="policy"
+      (close)="isUploadOpen.set(false)"
+      (uploaded)="handleUploadComplete()"
+    />
+  }
+
+  @if (selectedDocument(); as document) {
+    <app-share-dialog
+      [document]="document"
+      (close)="selectedDocument.set(null)"
+      (changed)="onShareChanged()"
+    />
+  }
+</div>

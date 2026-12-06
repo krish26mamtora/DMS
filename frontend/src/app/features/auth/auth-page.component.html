@@ -1,0 +1,100 @@
+<main class="auth-shell">
+  <a class="brand" routerLink="/login" aria-label="Document Manager home">
+    <span class="brand-mark" aria-hidden="true">D</span>
+    <span>Document Manager</span>
+  </a>
+
+  <section class="auth-card" aria-labelledby="auth-title">
+    <div class="card-intro">
+      <span class="eyebrow">{{ mode() === "login" ? "YOUR WORKSPACE" : "GET STARTED" }}</span>
+      <h1 id="auth-title">
+        {{ mode() === "login" ? "Welcome back" : "Create your account" }}
+      </h1>
+      <p>
+        {{
+          mode() === "login"
+            ? "Sign in to continue to your document workspace."
+            : "Create an account to start organizing your documents."
+        }}
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        placeholder="you@company.com"
+        [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched"
+        [attr.aria-describedby]="form.controls.email.invalid && form.controls.email.touched ? 'email-error' : null"
+      />
+      @if (form.controls.email.invalid && form.controls.email.touched) {
+        <span class="field-error" id="email-error">
+          @if (form.controls.email.hasError("required")) {
+            Enter your email address.
+          } @else {
+            Enter a valid email address.
+          }
+        </span>
+      }
+
+      <div class="password-label">
+        <label for="password">Password</label>
+        @if (mode() === "login") {
+          <span class="password-hint">Your account password</span>
+        }
+      </div>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+        [placeholder]="mode() === 'login' ? 'Enter your password' : 'At least 8 characters'"
+        [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched"
+        [attr.aria-describedby]="form.controls.password.invalid && form.controls.password.touched ? 'password-error' : null"
+      />
+      @if (form.controls.password.invalid && form.controls.password.touched) {
+        <span class="field-error" id="password-error">
+          @if (form.controls.password.hasError("required")) {
+            Enter your password.
+          } @else {
+            Password must contain at least 8 characters.
+          }
+        </span>
+      }
+
+      @if (submitError()) {
+        <p class="form-error" role="alert">{{ submitError() }}</p>
+      }
+
+      <button class="submit-button" type="submit" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          Please wait...
+        } @else {
+          {{ mode() === "login" ? "Sign in" : "Create account" }}
+        }
+        <span aria-hidden="true">→</span>
+      </button>
+    </form>
+
+    <p class="switch-mode">
+      {{
+        mode() === "login"
+          ? "New to Document Manager?"
+          : "Already have an account?"
+      }}
+      <a [routerLink]="mode() === 'login' ? '/register' : '/login'">
+        {{ mode() === "login" ? "Create an account" : "Sign in" }}
+      </a>
+    </p>
+
+    <p class="privacy-note">
+      <span aria-hidden="true">◆</span>
+      Your documents stay private to your account.
+    </p>
+  </section>
+
+  <footer>Simple, secure document management.</footer>
+</main>

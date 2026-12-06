@@ -1,0 +1,189 @@
+<section class="document-panel" aria-label="Documents">
+  <div class="panel-top">
+    <div class="scope-tabs" role="tablist" aria-label="Document view">
+      @if (isAdmin()) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scope() === 'all'"
+          [class.active]="scope() === 'all'"
+          (click)="setScope('all')"
+        >
+          All documents
+        </button>
+      }
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="scope() === 'owned'"
+        [class.active]="scope() === 'owned'"
+        (click)="setScope('owned')"
+      >
+        My documents
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="scope() === 'shared'"
+        [class.active]="scope() === 'shared'"
+        (click)="setScope('shared')"
+      >
+        Shared with me
+      </button>
+    </div>
+
+    <div class="filters">
+      <label class="search-control">
+        <span class="visually-hidden">Search documents</span>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [formControl]="searchControl"
+          placeholder="Search documents"
+        />
+      </label>
+      <label>
+        <span class="visually-hidden">Filter by category</span>
+        <select [value]="categoryFilter ?? ''" (change)="onCategoryChanged($event)">
+          <option value="">All categories</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        <span class="visually-hidden">Sort documents</span>
+        <select [value]="sortOrder" (change)="onSortChanged($event)">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="list-summary">
+    <span>
+      @if (scope() === "shared") {
+        Documents shared with you
+      } @else if (scope() === "all") {
+        Documents across all users
+      } @else {
+        Documents uploaded by you
+      }
+    </span>
+    <span>{{ pagination().total }} total</span>
+  </div>
+
+  @if (loadError()) {
+    <div class="empty-state error-state" role="alert">
+      <h2>Could not load documents</h2>
+      <p>{{ loadError() }}</p>
+      <button type="button" class="secondary-button" (click)="retry.emit()">Try again</button>
+    </div>
+  } @else if (isLoadingDocuments()) {
+    <p class="loading-state" role="status">Loading documents...</p>
+  } @else if (documents().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">▤</div>
+      <h2>No documents found</h2>
+      <p>
+        @if (searchControl.value || categoryFilter !== null) {
+          Try changing your search or filters.
+        } @else if (scope() === "shared") {
+          Documents shared with you will appear here.
+        } @else {
+          Upload a document to get started.
+        }
+      </p>
+    </div>
+  } @else {
+    <div class="document-list">
+      @for (document of documents(); track document.id) {
+        <article class="document-card">
+          <div class="file-icon" aria-hidden="true">{{ fileType(document) }}</div>
+          <div class="document-info">
+            <div class="document-title-row">
+              <h2 [title]="document.name">{{ document.name }}</h2>
+              @if (document.permission) {
+                <span class="permission-badge">
+                  {{ document.permission === "DOWNLOAD" ? "Download access" : "View access" }}
+                </span>
+              }
+            </div>
+            <p class="file-name" [title]="document.originalFileName">
+              {{ document.originalFileName }}
+            </p>
+            <div class="document-meta">
+              <span class="category-badge">{{ document.category.name }}</span>
+              <span>{{ formatFileSize(document.fileSize) }}</span>
+              <span>{{ document.createdAt | date: "mediumDate" }}</span>
+              @if (isAdmin()) {
+                <span class="owner-label">Owner: {{ document.uploadedBy.email }}</span>
+              }
+            </div>
+          </div>
+          <div class="document-actions">
+            @if (document.canManage) {
+              <button
+                class="icon-button"
+                type="button"
+                [attr.aria-label]="'Sharing information for ' + document.name"
+                title="Sharing information"
+                (click)="share.emit(document)"
+              >
+                <span aria-hidden="true">ⓘ</span>
+                <span class="action-label">Sharing</span>
+              </button>
+            }
+            @if (document.canDownload) {
+              <button
+                class="icon-button"
+                type="button"
+                [attr.aria-label]="'Download ' + document.name"
+                title="Download document"
+                (click)="download.emit(document)"
+              >
+                <span aria-hidden="true">↓</span>
+                <span class="action-label">Download</span>
+              </button>
+            }
+            @if (document.canDelete) {
+              <button
+                class="icon-button danger-action"
+                type="button"
+                [attr.aria-label]="'Delete ' + document.name"
+                title="Delete document"
+                (click)="delete.emit(document)"
+              >
+                <span aria-hidden="true">×</span>
+                <span class="action-label">Delete</span>
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (pagination().totalPages > 1) {
+    <nav class="pagination" aria-label="Document pages">
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="pagination().page <= 1 || isLoadingDocuments()"
+        (click)="changePage(pagination().page - 1)"
+      >
+        Previous
+      </button>
+      <span>Page {{ pagination().page }} of {{ pagination().totalPages }}</span>
+      <button
+        class="secondary-button"
+        type="button"
+        [disabled]="pagination().page >= pagination().totalPages || isLoadingDocuments()"
+        (click)="changePage(pagination().page + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  }
+</section>
