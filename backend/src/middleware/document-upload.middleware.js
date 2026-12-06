@@ -18,6 +18,13 @@ const allowedTypes = new Map([
   [".jpeg", "image/jpeg"],
 ]);
 
+export const MAX_DOCUMENT_SIZE_BYTES = 20 * 1024 * 1024;
+export const SUPPORTED_DOCUMENT_TYPES = Object.freeze(
+  [...allowedTypes.entries()].map(([extension, mimeType]) =>
+    Object.freeze({ extension, mimeType })
+  )
+);
+
 const isOleFile = (buffer) =>
   buffer.subarray(0, 8).equals(Buffer.from("d0cf11e0a1b11ae1", "hex"));
 
@@ -63,7 +70,7 @@ export const hasAllowedFileSignature = (file) => {
 export const uploadDocumentFile = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 20 * 1024 * 1024,
+    fileSize: MAX_DOCUMENT_SIZE_BYTES,
     files: 1,
     fields: 3,
     fieldSize: 10 * 1024,

@@ -1,6 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { inject, Injectable, signal } from "@angular/core";
 import { Observable, map, tap } from "rxjs";
+import { API_BASE_URL } from "../config/api.config";
 
 export interface AuthUser {
   id: number;
@@ -29,7 +30,6 @@ interface CurrentUserResponse {
   };
 }
 
-const API_BASE_URL = "http://localhost:5001/api";
 const TOKEN_STORAGE_KEY = "dms.auth.token";
 
 @Injectable({ providedIn: "root" })

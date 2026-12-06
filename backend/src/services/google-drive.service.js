@@ -84,3 +84,11 @@ export const deleteFromGoogleDrive = async (fileId) => {
   const drive = getDriveClient();
   await drive.files.delete({ fileId });
 };
+
+export const downloadFromGoogleDrive = async (fileId) => {
+  const drive = getDriveClient();
+  return drive.files.get(
+    { fileId, alt: "media" },
+    { responseType: "stream" }
+  );
+};

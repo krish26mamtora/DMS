@@ -1,0 +1,76 @@
+<div class="modal-backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()" tabindex="-1">
+  <section
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="upload-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <span class="eyebrow">ADD TO WORKSPACE</span>
+        <h2 id="upload-title">Upload a document</h2>
+      </div>
+      <button class="close-button" type="button" aria-label="Close upload dialog" (click)="closeDialog()">×</button>
+    </div>
+
+    <p class="modal-guidance">
+      {{ allowedTypeLabels() }}
+      · Maximum {{ policy().maxFileSizeLabel }}
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label class="field-label" for="document-file">Document file</label>
+      <input
+        id="document-file"
+        class="file-input"
+        type="file"
+        [accept]="acceptedExtensions()"
+        (change)="onFileSelected($event)"
+      />
+      @if (selectedFile(); as file) {
+        <p class="selected-file">{{ file.name }} · {{ formatFileSize(file.size) }}</p>
+      }
+      @if (selectedFileError()) {
+        <p class="inline-error" role="alert">{{ selectedFileError() }}</p>
+      }
+
+      <label class="field-label" for="document-name">Display name <span>Optional</span></label>
+      <input id="document-name" type="text" formControlName="name" maxlength="255" placeholder="Use the uploaded file name" />
+      @if (form.controls.name.invalid && form.controls.name.touched) {
+        <p class="inline-error">Name cannot exceed 255 characters.</p>
+      }
+
+      <label class="field-label" for="document-category">Category</label>
+      <select id="document-category" formControlName="categoryId">
+        <option value="">Select a category</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (form.controls.categoryId.invalid && form.controls.categoryId.touched) {
+        <p class="inline-error">Choose a category.</p>
+      }
+
+      <label class="field-label" for="document-description">Description <span>Optional</span></label>
+      <textarea
+        id="document-description"
+        rows="3"
+        formControlName="description"
+        maxlength="5000"
+        placeholder="Add a short description"
+      ></textarea>
+
+      @if (uploadError()) {
+        <p class="form-error" role="alert">{{ uploadError() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button class="secondary-button" type="button" [disabled]="isUploading()" (click)="closeDialog()">Cancel</button>
+        <button class="primary-button" type="submit" [disabled]="isUploading() || !selectedFile()">
+          {{ isUploading() ? "Uploading..." : "Upload document" }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
