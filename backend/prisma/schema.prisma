@@ -28,7 +28,7 @@ enum StorageProvider {
 
 model User {
     id           Int        @id @default(autoincrement())
-    name         String     @db.VarChar(100)
+    name         String?    @db.VarChar(100)
     email        String     @unique @db.VarChar(191)
     passwordHash String     @db.VarChar(255)
     role         UserRole   @default(USER)
