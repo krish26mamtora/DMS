@@ -1,0 +1,120 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../generated/prisma"
+}
+
+datasource db {
+    provider = "mysql"
+}
+
+enum UserRole {
+    ADMIN
+    USER
+}
+
+enum UserStatus {
+    ACTIVE
+    INACTIVE
+}
+
+enum SharePermission {
+    VIEW
+    DOWNLOAD
+}
+
+enum StorageProvider {
+    GOOGLE_DRIVE
+}
+
+model User {
+    id           Int        @id @default(autoincrement())
+    name         String     @db.VarChar(100)
+    email        String     @unique @db.VarChar(191)
+    passwordHash String     @db.VarChar(255)
+    role         UserRole   @default(USER)
+    status       UserStatus @default(ACTIVE)
+
+    documents   Document[]
+    shares      DocumentShare[] @relation("SharedWith")
+    sharesGiven DocumentShare[] @relation("SharedBy")
+    categories  Category[]      @relation("CategoryCreator")
+
+    createdAt DateTime @default(now()) @db.DateTime(3)
+    updatedAt DateTime @updatedAt @db.DateTime(3)
+
+    @@map("users")
+}
+
+model Category {
+    id          Int     @id @default(autoincrement())
+    name        String  @unique @db.VarChar(100)
+    description String? @db.Text
+
+    createdById Int?
+    createdBy   User? @relation("CategoryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+    documents Document[]
+
+    createdAt DateTime @default(now()) @db.DateTime(3)
+    updatedAt DateTime @updatedAt @db.DateTime(3)
+
+    @@map("categories")
+}
+
+model Document {
+    id          Int     @id @default(autoincrement())
+    name        String  @db.VarChar(255)
+    description String? @db.Text
+
+    // Original uploaded file information
+    originalFileName String  @db.VarChar(255)
+    mimeType         String  @db.VarChar(100)
+    fileSize         Int
+    fileHash         String? @db.Char(64)
+
+    // Cloud storage information
+    storageProvider StorageProvider @default(GOOGLE_DRIVE)
+    storageFileId   String          @unique @db.VarChar(255)
+    storageFolderId String?         @db.VarChar(255)
+    storageFileName String          @db.VarChar(255)
+
+    // Category relationship
+    categoryId Int
+    category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+    // Document owner
+    uploadedById Int
+    uploadedBy   User @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+    // Sharing relationships
+    shares DocumentShare[]
+
+    createdAt DateTime @default(now()) @db.DateTime(3)
+    updatedAt DateTime @updatedAt @db.DateTime(3)
+
+    @@index([uploadedById])
+    @@index([categoryId])
+    @@index([createdAt])
+    @@map("documents")
+}
+
+model DocumentShare {
+    id Int @id @default(autoincrement())
+
+    documentId Int
+    document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+    sharedWithUserId Int
+    sharedWith       User @relation("SharedWith", fields: [sharedWithUserId], references: [id], onDelete: Cascade)
+
+    sharedById Int
+    sharedBy   User @relation("SharedBy", fields: [sharedById], references: [id], onDelete: Restrict)
+
+    permission SharePermission @default(VIEW)
+
+    createdAt DateTime @default(now()) @db.DateTime(3)
+
+    @@unique([documentId, sharedWithUserId])
+    @@index([sharedWithUserId])
+    @@map("document_shares")
+}
