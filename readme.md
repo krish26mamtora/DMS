@@ -364,7 +364,7 @@ A unique constraint on `(documentId, sharedWithUserId)` prevents duplicate shari
 Base URL:
 
 ```text
-http://localhost:5000/api
+http://localhost:5001/api
 ```
 
 ### Authentication APIs
@@ -395,16 +395,45 @@ Protected API requests must include:
 Authorization: Bearer <JWT_TOKEN>
 ```
 
-### Planned Document APIs
+### Document APIs
 
 | Method | Endpoint                  | Description                   |
 | ------ | ------------------------- | ----------------------------- |
-| POST   | `/documents`              | Upload a document             |
+| POST   | `/documents`              | Upload a document (available) |
 | GET    | `/documents`              | Retrieve accessible documents |
 | GET    | `/documents/:id`          | Retrieve document details     |
 | GET    | `/documents/:id/download` | Download a document           |
 | PUT    | `/documents/:id`          | Update document metadata      |
 | DELETE | `/documents/:id`          | Delete a document             |
+
+#### Upload a document
+
+`POST /documents` requires a JWT and a `multipart/form-data` request with:
+
+| Field         | Required | Description                                      |
+| ------------- | -------- | ------------------------------------------------ |
+| `file`        | Yes      | One supported document, up to 20 MB              |
+| `categoryId`  | Yes      | ID of an existing category                       |
+| `name`        | No       | Display name; defaults to the uploaded filename  |
+| `description` | No       | Optional description                             |
+
+Supported file types are PDF, DOC, DOCX, XLS, XLSX, PNG, JPG, and JPEG.
+The backend uploads the file to the configured private Drive folder and then
+saves its metadata and Drive file ID in MySQL.
+
+Example:
+
+```bash
+curl -X POST http://localhost:5001/api/documents \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -F "file=@/path/to/document.pdf" \
+  -F "categoryId=1" \
+  -F "name=Quarterly report" \
+  -F "description=Q4 report"
+```
+
+The upload endpoint is implemented. Listing, details, download, metadata
+update, and delete endpoints remain planned.
 
 ### Planned Document Sharing APIs
 
@@ -494,7 +523,7 @@ Install the following before running the project:
 - MySQL Server
 - Git
 
-Google Drive credentials and access to the designated storage folder will also be required when enabling the cloud-storage integration.
+Google OAuth credentials and access to the designated Drive folder are required for document uploads.
 
 ### 1. Clone the Repository
 
@@ -550,13 +579,13 @@ npm run dev
 The backend runs at:
 
 ```text
-http://localhost:5000
+http://localhost:5001
 ```
 
 Health check:
 
 ```text
-GET http://localhost:5000/api/health
+GET http://localhost:5001/api/health
 ```
 
 ### 5. Frontend Setup
@@ -586,37 +615,20 @@ http://localhost:4200
 
 Create a `.env` file inside the backend directory.
 
-Example:
-
-```env
-# Server
-PORT=5000
-NODE_ENV=development
-
-# MySQL Database
-DATABASE_URL="mysql://root:YOUR_PASSWORD@localhost:3306/spreadme_dms"
-DATABASE_HOST=localhost
-DATABASE_PORT=3306
-DATABASE_USER=root
-DATABASE_PASSWORD=YOUR_PASSWORD
-DATABASE_NAME=spreadme_dms
-
-# JWT
-JWT_SECRET=YOUR_LONG_RANDOM_SECRET
-JWT_EXPIRES_IN=1h
-
-# Frontend
-CLIENT_URL=http://localhost:4200
-
-# Google Drive
-GOOGLE_DRIVE_FOLDER_ID=YOUR_CENTRAL_FOLDER_ID
-GOOGLE_SERVICE_ACCOUNT_EMAIL=YOUR_SERVICE_ACCOUNT_EMAIL
-GOOGLE_APPLICATION_CREDENTIALS=PATH_TO_SERVICE_ACCOUNT_CREDENTIALS
-```
-
-The Google Drive variables are placeholders for the centralized storage integration. Configure them when enabling the Drive upload and download services.
+See [`backend/.env.example`](./backend/.env.example) for the full list of
+variables. Copy it to `backend/.env` and set your local values.
 
 **Important:** Never commit `.env` files, Google service-account credentials, or other secrets to version control.
+
+For document uploads, create Google OAuth credentials and a refresh token for
+the Google account that owns (or can edit) the destination folder. Enable the
+Google Drive API for that Google Cloud project, then set
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REFRESH_TOKEN`.
+`GOOGLE_DRIVE_FOLDER_URL` accepts the folder's standard Google Drive URL or
+just its folder ID. The refresh token must have the
+`https://www.googleapis.com/auth/drive` scope so the API can write into an
+existing folder. Keep the refresh token private. OAuth apps left in Google's
+testing mode may have refresh tokens that expire after 7 days.
 
 ---
 
@@ -636,12 +648,14 @@ Current authentication security:
 - Request bodies are validated using Zod.
 - Authentication attempts are rate-limited.
 
+Document upload security:
+
+- Restrict uploads to the documented file types and 20 MB.
+- Generate unique storage filenames and keep Google Drive files private.
+- Never expose Google Drive credentials or public file links.
+
 Planned document security:
 
-- Validate uploaded file types and file sizes.
-- Generate unique storage filenames.
-- Keep Google Drive files private.
-- Never expose Google Drive credentials or public file links.
 - Verify document ownership and sharing permissions before accessing files.
 - Restrict document deletion and sharing management to authorized users.
 - Keep actual document content out of the MySQL database.
@@ -662,8 +676,8 @@ The project is being developed incrementally.
 | User registration and login         | Completed                   |
 | Role-based authorization middleware | Completed                   |
 | Category CRUD APIs                  | Completed                   |
-| Google Drive integration            | Planned / to be implemented |
-| Document upload and download APIs   | Planned                     |
+| Google Drive document upload API    | Implemented; OAuth setup required |
+| Document download and other APIs    | Planned                     |
 | Document search and filtering       | Planned                     |
 | Document sharing APIs               | Planned                     |
 | Dashboard APIs                      | Planned                     |

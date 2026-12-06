@@ -5,6 +5,7 @@ import helmet from "helmet";
 
 import categoryRoutes from "./routes/category.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import documentRoutes from "./routes/document.routes.js";
 import {
   notFound,
   errorHandler,
@@ -30,6 +31,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/documents", documentRoutes);
 app.use("/api/categories", categoryRoutes);
 
 app.use(notFound);
