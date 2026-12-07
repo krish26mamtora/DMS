@@ -104,6 +104,22 @@ export class DocumentService {
       .pipe(map((response) => response.data));
   }
 
+  createCategory(name: string): Observable<DocumentCategory> {
+    return this.http
+      .post<ApiResponse<DocumentCategory>>(`${API_BASE_URL}/categories`, {
+        name,
+      })
+      .pipe(map((response) => response.data));
+  }
+
+  updateCategory(id: number, name: string): Observable<DocumentCategory> {
+    return this.http
+      .put<ApiResponse<DocumentCategory>>(`${API_BASE_URL}/categories/${id}`, {
+        name,
+      })
+      .pipe(map((response) => response.data));
+  }
+
   getDocuments(filters: DocumentFilters): Observable<DocumentPage> {
     let params = new HttpParams()
       .set("scope", filters.scope)

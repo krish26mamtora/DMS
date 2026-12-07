@@ -25,15 +25,26 @@
         <h1>{{ isAdmin() ? "All documents" : "Your documents" }}</h1>
         <p>Keep important files organized and easy to find.</p>
       </div>
-      <button
-        class="primary-button upload-trigger"
-        type="button"
-        [disabled]="!uploadPolicy() || categories().length === 0"
-        (click)="openUpload()"
-      >
-        <span aria-hidden="true">＋</span>
-        Upload document
-      </button>
+      <div class="heading-actions">
+        @if (isAdmin()) {
+          <button
+            class="secondary-button"
+            type="button"
+            (click)="isCategoryManagerOpen.set(true)"
+          >
+            Manage categories
+          </button>
+        }
+        <button
+          class="primary-button upload-trigger"
+          type="button"
+          [disabled]="!uploadPolicy() || categories().length === 0"
+          (click)="openUpload()"
+        >
+          <span aria-hidden="true">＋</span>
+          Upload document
+        </button>
+      </div>
     </section>
 
     @if (uploadPolicy(); as policy) {
@@ -90,6 +101,14 @@
       [document]="document"
       (close)="selectedDocument.set(null)"
       (changed)="onShareChanged()"
+    />
+  }
+
+  @if (isCategoryManagerOpen()) {
+    <app-category-manager
+      [categories]="categories()"
+      (close)="isCategoryManagerOpen.set(false)"
+      (saved)="onCategorySaved($event)"
     />
   }
 </div>

@@ -11,6 +11,7 @@
 .sign-out { min-height:33px; padding:6px 10px; border:1px solid #dfe4ee; border-radius:7px; color:#34415a; background:#fff; cursor:pointer; font-size:12px; }
 .workspace { width:min(100% - 34px,1180px); margin:auto; padding:35px 0 50px; }
 .page-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:17px; }
+.heading-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .eyebrow { color:#536fce; font-size:10px; font-weight:750; letter-spacing:.13em; }
 .page-heading h1 { margin:7px 0 5px; color:#172033; font-size:clamp(25px,4vw,31px); letter-spacing:-.04em; }
 .page-heading p { margin:0; color:#68738a; font-size:13px; }
@@ -20,8 +21,10 @@
 .type-chip { padding:3px 6px; border:1px solid #e2e7f1; color:#59657b; background:#fff; }
 .action-message,.info-message { padding:10px 12px; border-radius:7px; color:#365d44; background:#eef7f0; font-size:12px; }
 .info-message { color:#725b22; background:#fff7e2; }
+.secondary-button { min-height:36px; padding:8px 12px; border:1px solid #dfe4ee; border-radius:8px; color:#34415a; background:#fff; cursor:pointer; font-size:12px; }
 @media(max-width:600px) {
   .workspace { width:calc(100% - 24px); padding:24px 0 34px; }
   .page-heading { align-items:flex-start; flex-direction:column; }
   .upload-trigger { width:100%; }
+  .heading-actions { width:100%; flex-direction:column; }
 }
