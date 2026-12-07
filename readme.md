@@ -682,7 +682,7 @@ The project is being developed incrementally.
 | Document sharing APIs               | Planned                     |
 | Dashboard APIs                      | Planned                     |
 | Angular authentication integration  | Planned                     |
-| Angular category management         | Planned                     |
+| Angular category name management (admin create/update) | Completed                   |
 | Complete frontend integration       | Planned                     |
 | Testing and final documentation     | In progress                 |
 

@@ -5,6 +5,7 @@ import { finalize, forkJoin } from "rxjs";
 import { AuthService } from "../../core/services/auth.service";
 import {
   DocumentFilters,
+  DocumentCategory,
   DocumentListItem,
   DocumentPage,
   DocumentScope,
@@ -15,6 +16,7 @@ import { getHomeErrorMessage } from "./home-error-message";
 import { DocumentBrowserComponent } from "./components/document-browser/document-browser.component";
 import { ShareDialogComponent } from "./components/share-dialog/share-dialog.component";
 import { UploadDialogComponent } from "./components/upload-dialog/upload-dialog.component";
+import { CategoryManagerComponent } from "./components/category-manager/category-manager.component";
 
 @Component({
   selector: "app-home-page",
@@ -23,6 +25,7 @@ import { UploadDialogComponent } from "./components/upload-dialog/upload-dialog.
     DocumentBrowserComponent,
     UploadDialogComponent,
     ShareDialogComponent,
+    CategoryManagerComponent,
   ],
   templateUrl: "./home-page.component.html",
   styleUrl: "./home-page.component.scss",
@@ -51,6 +54,7 @@ export class HomePageComponent implements OnInit {
   protected readonly loadError = signal<string | null>(null);
   protected readonly actionMessage = signal<string | null>(null);
   protected readonly isUploadOpen = signal(false);
+  protected readonly isCategoryManagerOpen = signal(false);
   protected readonly selectedDocument = signal<DocumentListItem | null>(null);
 
   private filters: Pick<
@@ -187,6 +191,21 @@ export class HomePageComponent implements OnInit {
   }
 
   protected onShareChanged(): void {
+    this.loadDocuments();
+  }
+
+  protected onCategorySaved(event: {
+    category: DocumentCategory;
+    created: boolean;
+  }): void {
+    this.categories.update((categories) =>
+      [...categories.filter(({ id }) => id !== event.category.id), event.category]
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    this.isCategoryManagerOpen.set(false);
+    this.actionMessage.set(
+      event.created ? "Category created." : "Category name updated.",
+    );
     this.loadDocuments();
   }
 

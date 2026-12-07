@@ -1,0 +1,73 @@
+<div class="modal-backdrop" (click)="closeDialog()" (keydown.escape)="closeDialog()" tabindex="-1">
+  <section
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="category-manager-title"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-heading">
+      <div>
+        <span class="eyebrow">ADMINISTRATION</span>
+        <h2 id="category-manager-title">Manage categories</h2>
+      </div>
+      <button
+        class="close-button"
+        type="button"
+        aria-label="Close category manager"
+        (click)="closeDialog()"
+      >
+        ×
+      </button>
+    </header>
+
+    @if (categories().length === 0) {
+      <p class="empty-message">No categories yet. Add one to organize documents.</p>
+    } @else {
+      <ul class="category-list" aria-label="Existing categories">
+        @for (category of categories(); track category.id) {
+          <li>
+            <span>{{ category.name }}</span>
+            <button type="button" class="edit-button" (click)="editCategory(category)">
+              Edit
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <form class="category-form" [formGroup]="form" (ngSubmit)="submit()">
+      <h3>{{ selectedCategory() ? "Update category name" : "Create category" }}</h3>
+      <label for="category-name">Category name</label>
+      <input
+        id="category-name"
+        type="text"
+        formControlName="name"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="For example, Contracts"
+      />
+      @if (form.controls.name.invalid && form.controls.name.touched) {
+        <p class="field-error">Enter a name between 2 and 100 characters.</p>
+      }
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="form-actions">
+        @if (selectedCategory()) {
+          <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="startCreate()">
+            Cancel edit
+          </button>
+        }
+        <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="closeDialog()">
+          Done
+        </button>
+        <button type="submit" class="primary-button" [disabled]="isSaving()">
+          {{ isSaving() ? "Saving..." : selectedCategory() ? "Save name" : "Create category" }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
